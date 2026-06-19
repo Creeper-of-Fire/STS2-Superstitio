@@ -91,7 +91,7 @@ public class Samsara() : LupaBaseCard(new CardInitMessage
             target: cardPlay.GetTargetOrThrow(),
             pileType: PileType.Draw,
             count: this.DynamicVars.Cards.IntValue,
-            addedByPlayer: false
+            creator: cardPlay.CardPlayer
         );
 
         await PowerCmd.ApplyByCard<SamsaraPower>(this, this.Owner.Creature);

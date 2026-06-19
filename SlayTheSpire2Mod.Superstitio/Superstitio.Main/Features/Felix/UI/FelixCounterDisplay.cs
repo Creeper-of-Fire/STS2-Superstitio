@@ -198,7 +198,7 @@ public partial class FelixCounterDisplay : Control
 
         // 调整提示框位置，通常显示在能量球的侧上方
         // 这里的偏移量可以根据实际视觉效果微调
-        tipSet.GlobalPosition = this.GlobalPosition + new Vector2(-70f, -200f);
+        tipSet?.GlobalPosition = this.GlobalPosition + new Vector2(-70f, -200f);
     }
 
     private void HideTips()

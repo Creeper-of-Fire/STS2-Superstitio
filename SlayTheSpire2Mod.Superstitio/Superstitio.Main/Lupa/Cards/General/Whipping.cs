@@ -54,7 +54,7 @@ public class Whipping() : LupaBaseCard(new CardInitMessage
     {
         var damageResult = await DamageCmd.AutoAttack(this, cardPlay).Execute(choiceContext);
 
-        int totalDamageDealt = damageResult.Results.Select(result => result.TotalDamage + result.OverkillDamage).Sum();
+        int totalDamageDealt = damageResult.Results.SelectMany(result => result).Sum(d => d.TotalDamage + d.OverkillDamage);
 
         int felixGainTimes = totalDamageDealt / this.DynamicVars.GetVarOrThrow(nameof(DamageToFelixRate)).IntValue;
 

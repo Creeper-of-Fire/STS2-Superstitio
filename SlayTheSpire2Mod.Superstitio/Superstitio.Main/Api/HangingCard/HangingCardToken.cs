@@ -78,7 +78,7 @@ public abstract record HangingCardToken(
     public abstract Task AfterCardPlayed(PlayerChoiceContext context, CardPlay cardPlay);
 
 
-    private CombatState? CombatState => this.OriginalOwner.Creature.CombatState;
+    private ICombatState? CombatState => this.OriginalOwner.Creature.CombatState;
 
     /// <summary>
     /// 挂起卡牌的视觉效果

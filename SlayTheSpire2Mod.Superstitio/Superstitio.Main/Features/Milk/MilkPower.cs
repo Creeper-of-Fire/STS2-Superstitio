@@ -1,6 +1,7 @@
 ﻿using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Commands.Builders;
 using MegaCrit.Sts2.Core.Entities.Powers;
+using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.ValueProps;
 using Superstitio.Api.Power;
 using Superstitio.Main.Base;
@@ -18,13 +19,16 @@ public class MilkPower() : SuperstitioBasePower(new PowerInitMessage
 })
 {
     /// <inheritdoc />
-    public override async Task AfterAttack(AttackCommand command)
+    public override async Task AfterAttack(PlayerChoiceContext choiceContext, AttackCommand command)
     {
         if (command.Attacker != this.Owner)
             return;
-        foreach (var result in command.Results)
+        foreach (var hitResult in command.Results)
         {
-            await CreatureCmd.GainBlock(result.Receiver, this.Amount, ValueProp.Unpowered, null, fast: true);
+            foreach (var result in hitResult)
+            {
+                await CreatureCmd.GainBlock(result.Receiver, this.Amount, ValueProp.Unpowered, null, fast: true);
+            }
         }
     }
 }

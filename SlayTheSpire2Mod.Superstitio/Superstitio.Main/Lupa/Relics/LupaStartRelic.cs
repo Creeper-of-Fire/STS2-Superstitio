@@ -5,6 +5,7 @@ using MegaCrit.Sts2.Core.Entities.Relics;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
+using Superstitio.Api.Extensions;
 using Superstitio.Main.DynamicVars;
 using Superstitio.Main.Features.Felix;
 using Superstitio.Main.Lupa.Base;

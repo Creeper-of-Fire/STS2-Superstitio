@@ -89,6 +89,7 @@ public class HangingCardPower() : BasePower(new PowerInitMessage
             return;
 
         await PowerCmd.ModifyAmount(
+            context,
             this,
             this.HangingCardToken.RemainCount - this.Amount,
             null,

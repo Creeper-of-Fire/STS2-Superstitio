@@ -1,4 +1,4 @@
-﻿using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
@@ -74,7 +74,7 @@ public class KokiHair() : MasoBaseCard(new CardInitMessage
             var copy = this.CreateClone();
             CardCmd.ApplyKeyword(copy, CardKeyword.Exhaust);
             copy.EnergyCost.SetUntilPlayed(0);
-            await CardPileCmd.AddGeneratedCardToCombat(copy, PileType.Hand, addedByPlayer: true);
+            await CardPileCmd.AddGeneratedCardToCombat(copy, PileType.Hand, creator: this.Owner);
         });
 
         await HangingCardManager.HangCard(token, this);

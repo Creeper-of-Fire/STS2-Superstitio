@@ -409,8 +409,8 @@ public partial class HangingCardDisplay : Node2D
     {
         if (this.CardNode.Model is not null)
         {
-            var tips = NHoverTipSet.CreateAndShow(this.Hitbox, this.CardNode.Model.HoverTips);
-            tips.SetAlignment(this.Hitbox, HoverTipAlignment.Right);
+            NHoverTipSet.CreateAndShow(this.Hitbox, this.CardNode.Model.HoverTips)
+                ?.SetAlignment(this.Hitbox, HoverTipAlignment.Right);
         }
     }
 

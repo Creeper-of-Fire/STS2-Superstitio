@@ -1,4 +1,4 @@
-﻿using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
@@ -65,7 +65,7 @@ public class KokiArmpit() : MasoBaseCard(new CardInitMessage
 
             var clonedCard = this.CreateClone();
 
-            await CardPileCmd.AddGeneratedCardToCombat(clonedCard, PileType.Play, addedByPlayer: true);
+            await CardPileCmd.AddGeneratedCardToCombat(clonedCard, PileType.Play, creator: this.Owner);
 
             await CardCmd.AutoPlay(context, clonedCard, play.Target);
         });

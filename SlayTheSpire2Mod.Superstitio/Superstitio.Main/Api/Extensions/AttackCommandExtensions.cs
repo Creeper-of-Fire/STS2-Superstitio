@@ -18,7 +18,7 @@ public static class AttackCommandExtensions
         /// <summary>
         /// 尝试选择目标，如果目标无效则选择随机目标
         /// </summary>
-        public AttackCommand TryTargetingOrRandom(Creature? target, CombatState combatState, bool allowDuplicates = true)
+        public AttackCommand TryTargetingOrRandom(Creature? target, ICombatState combatState, bool allowDuplicates = true)
         {
             if (target is { IsAlive: true })
                 return attackCommand.Targeting(target);

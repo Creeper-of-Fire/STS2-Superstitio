@@ -7,6 +7,7 @@ using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Cards;
+using Superstitio.Api.Extensions;
 using Superstitio.Api.Power;
 using Superstitio.Main.Patches.LocPatch;
 using static Superstitio.Api.Utils.SuperstitioLocStringFactory;
@@ -120,6 +121,7 @@ public abstract class TemporaryPower<TPower>() : SuperstitioBasePower(new PowerI
 
     /// <inheritdoc />
     public override async Task AfterPowerAmountChanged(
+        PlayerChoiceContext choiceContext,
         PowerModel power,
         decimal amount,
         Creature? applier,
@@ -134,17 +136,17 @@ public abstract class TemporaryPower<TPower>() : SuperstitioBasePower(new PowerI
             return;
         }
 
-        await PowerCmd.Apply<TPower>(temporaryPower.Owner, temporaryPower.Sign * amount, applier, cardSource, true);
+        await PowerCmd.Apply<TPower>(choiceContext, temporaryPower.Owner, temporaryPower.Sign * amount, applier, cardSource, true);
     }
 
     /// <inheritdoc />
-    public override async Task AfterTurnEnd(PlayerChoiceContext choiceContext, CombatSide side)
+    public override async Task AfterSideTurnEnd(PlayerChoiceContext choiceContext, CombatSide side, IEnumerable<Creature> participants)
     {
         var power = this;
         if (side != power.Owner.Side)
             return;
         power.Flash();
         await PowerCmd.Remove(power);
-        await PowerCmd.Apply<TPower>(power.Owner, -power.Sign * power.Amount, power.Owner, null);
+        await PowerCmd.Apply<TPower>(choiceContext, power.Owner, -power.Sign * power.Amount, power.Owner, null);
     }
 }

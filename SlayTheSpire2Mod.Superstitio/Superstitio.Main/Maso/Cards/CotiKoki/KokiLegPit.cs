@@ -41,7 +41,7 @@ public class KokiLegPit() : MasoBaseCard(new CardInitMessage
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         var attackCommand = await DamageCmd.AutoAttack(this, cardPlay, hitCount: this.DynamicVars.Repeat.IntValue).Execute(choiceContext);
-        foreach (var unused in attackCommand.Results.ToList().Where(it => it.UnblockedDamage > 0))
+        foreach (var unused in attackCommand.Results.SelectMany(it => it).Where(it => it.UnblockedDamage > 0))
         {
             await CardPileCmd.Draw(choiceContext, this.DynamicVars.DrawCards.IntValue, this.Owner);
         }

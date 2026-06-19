@@ -1,8 +1,7 @@
-﻿using BaseLib.Utils;
+using BaseLib.Utils;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
-using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models.CardPools;
 using MegaCrit.Sts2.Core.Models.Powers;
@@ -76,7 +75,7 @@ public class CotiEar() : SuperstitioBaseCard(new CardInitMessage
         var cotiEye = this.CombatState?.CreateCard<CotiEye>(this.Owner);
         if (cotiEye is null) return;
         CardCmd.Upgrade(cotiEye);
-        await CardPileCmd.AddGeneratedCardToCombat(cotiEye, PileType.Hand, addedByPlayer: true);
+        await CardPileCmd.AddGeneratedCardToCombat(cotiEye, PileType.Hand, creator: this.Owner);
     }
 }
 
@@ -155,7 +154,7 @@ public class CotiEye() : MasoBaseCard(new CardInitMessage
             if (cotiEar is null)
                 return;
             CardCmd.Upgrade(cotiEar);
-            await CardPileCmd.AddGeneratedCardsToCombat([cotiEar], PileType.Hand, addedByPlayer: true);
+            await CardPileCmd.AddGeneratedCardsToCombat([cotiEar], PileType.Hand, creator: this.Owner);
         });
         await HangingCardManager.HangCard(token, this);
     }

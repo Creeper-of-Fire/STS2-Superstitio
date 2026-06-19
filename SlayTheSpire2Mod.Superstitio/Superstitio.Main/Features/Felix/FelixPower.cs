@@ -1,4 +1,4 @@
-﻿using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Combat.History.Entries;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
@@ -10,6 +10,7 @@ using MegaCrit.Sts2.Core.Nodes.Combat;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
 using MegaCrit.Sts2.Core.Runs;
 using Superstitio.Analyzer;
+using Superstitio.Api.Extensions;
 using Superstitio.Api.Power;
 using Superstitio.Main.Base;
 using Superstitio.Main.Features.Felix.UI;
@@ -52,7 +53,9 @@ public class FelixPower() : SuperstitioBasePower(new PowerInitMessage
     }
 
     /// <inheritdoc />
-    public override async Task AfterPowerAmountChanged(PowerModel power, decimal amount, Creature? applier, CardModel? cardSource)
+    public override async Task AfterPowerAmountChanged(
+        PlayerChoiceContext choiceContext, PowerModel power, decimal amount, Creature? applier, CardModel? cardSource
+    )
     {
         if (power is not FelixPower felixPower || felixPower != this)
             return;
@@ -119,7 +122,7 @@ public class FelixPower() : SuperstitioBasePower(new PowerInitMessage
     /// 注意：具体重写的方法名(OnTurnEnd / OnEndOfTurn)需根据 Sts2.Renderer 的实际 API 调整
     /// </summary>
     /// <inheritdoc />
-    public override async Task AfterTurnEnd(PlayerChoiceContext choiceContext, CombatSide side)
+    public override async Task AfterSideTurnEnd(PlayerChoiceContext choiceContext, CombatSide side, IEnumerable<Creature> participants)
     {
         if (side != this.Owner.Side)
             return;
@@ -162,8 +165,10 @@ public static class HookExtension
         /// <summary>
         /// 分发达到高潮事件给所有监听者
         /// </summary>
-        public static async Task AfterClimaxReached(IRunState runState, CombatState? combatState, Creature powerOwner,
-            FelixPower felixPower, Creature? applier, CardModel? cardSource)
+        public static async Task AfterClimaxReached(
+            IRunState runState, ICombatState? combatState, Creature powerOwner,
+            FelixPower felixPower, Creature? applier, CardModel? cardSource
+        )
         {
             foreach (var model in runState.IterateHookListeners(combatState))
             {
@@ -207,7 +212,8 @@ public static class FelixManager
         Creature target,
         decimal amount,
         Creature? sourceCreature = null,
-        CardModel? cardReason = null)
+        CardModel? cardReason = null
+    )
     {
         if (amount == 0)
             return;

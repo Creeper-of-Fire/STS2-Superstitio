@@ -104,16 +104,16 @@ public abstract class BaseCard(CardInitMessage cardInitMessage) : CustomCardMode
             : []);
 
     /// <inheritdoc />
-    protected override PileType GetResultPileType()
+    protected override PileType GetResultPileTypeForCardPlay()
     {
         if (this is IWithHangingConfigCard { HangingSelfAfterPlay: true })
             return PileType.None; // 挂起后不进入弃牌堆
 
-        return base.GetResultPileType();
+        return base.GetResultPileTypeForCardPlay();
     }
 
     /// <summary>
     /// 基类打出后返回的牌堆
     /// </summary>
-    public PileType BaseResultPileType => base.GetResultPileType();
+    public PileType BaseResultPileType => base.GetResultPileTypeForCardPlay();
 }
