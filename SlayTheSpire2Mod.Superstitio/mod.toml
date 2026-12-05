@@ -7,6 +7,6 @@ description = "Superstitio 模组本体"
 affects_gameplay = true
 
 # 依赖项
-dependencies = [
-    "BaseLib",
-]
+[[dependencies]]
+id = "BaseLib"
+min_version = "v3.3.0"
