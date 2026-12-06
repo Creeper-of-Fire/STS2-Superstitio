@@ -34,7 +34,7 @@ public class CotiVaginal() : MasoBaseCard(new CardInitMessage
     /// <inheritdoc/>
     public override IEnumerable<DynamicVarSpec> InitVarsWithUpgrade =>
     [
-        new DamageVar(8, ValueProp.Move).WithUpgrade(4)
+        new DamageVar(8, DamageProps.card).WithUpgrade(4)
     ];
 
     /// <inheritdoc />

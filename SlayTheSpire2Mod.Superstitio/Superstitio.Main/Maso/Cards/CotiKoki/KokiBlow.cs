@@ -42,7 +42,7 @@ public sealed class KokiBlow() : MasoBaseCard(new CardInitMessage
     /// <inheritdoc />
     public override IEnumerable<DynamicVarSpec> InitVarsWithUpgrade =>
     [
-        new DamageVar(5, ValueProp.Move).WithUpgrade(3),
+        new DamageVar(5, DamageProps.card).WithUpgrade(3),
         new TriggerCountVar(3).WithUpgrade(1),
         new FelixVar(2).AddToolTips() // 获得
     ];

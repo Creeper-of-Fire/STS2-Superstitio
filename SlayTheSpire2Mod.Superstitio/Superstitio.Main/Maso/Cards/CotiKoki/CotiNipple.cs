@@ -34,7 +34,7 @@ public class CotiNipple() : MasoBaseCard(new CardInitMessage
     /// <inheritdoc />
     public override IEnumerable<DynamicVarSpec> InitVarsWithUpgrade =>
     [
-        new DamageVar(5, ValueProp.Move).WithUpgrade(2),
+        new DamageVar(5, DamageProps.card).WithUpgrade(2),
         new PowerVar<MilkPower>(Milk),
         new RepeatVar(2)
     ];

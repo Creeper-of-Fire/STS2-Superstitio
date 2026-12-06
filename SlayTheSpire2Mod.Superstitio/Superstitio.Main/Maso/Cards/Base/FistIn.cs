@@ -81,7 +81,7 @@ public class FistIn() : MasoBaseCard(new CardInitMessage
             int costEnergy = selectedCard.EnergyCost.GetAmountToSpend();
 
             await CreatureCmd.Damage(choiceContext, this.Owner.Creature, this.DynamicVars.HpLoss.BaseValue * costEnergy,
-                ValueProp.Unblockable | ValueProp.Unpowered | ValueProp.Move, this);
+                DamageProps.cardHpLoss, this, cardPlay);
 
             if (!CombatManager.Instance.IsOverOrEnding && this.CombatState is not null)
             {

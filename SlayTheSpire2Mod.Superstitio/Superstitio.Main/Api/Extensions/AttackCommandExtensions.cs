@@ -95,8 +95,34 @@ public static class AttackCommandExtensions
             return DamageCmd.AutoAttack(
                 card, cardPlay.Target, varForDamage, hitCount,
                 tryRandomWhenTargetDie, forceAttackTarget,
-                vfx, sfx, tmpSfx
+                vfx, sfx, tmpSfx, cardPlay: cardPlay
             );
+        }
+    
+        /// <summary>
+        /// 创建一次无归属攻击：伤害不属于任何一次出牌（由 Power / 效果 / 挂起触发造成）。
+        /// </summary>
+        /// <remarks>
+        /// 与 <see cref="AutoAttack(CardModel, CardPlay, DynamicVar, int, bool, bool, string, string, string)"/>
+        /// 的区别在于：本方法不会把 <see cref="CardPlay"/> 传给 <see cref="AttackCommand"/>，
+        /// 因此原生那些靠 <see cref="AttackCommand.CardPlay"/> 是否为 <see langword="null"/>
+        /// 来判断“这不是一次出牌造成的伤害”的效果（例如
+        /// <see cref="MegaCrit.Sts2.Core.Models.Powers.OneForAllPower"/>、
+        /// <see cref="MegaCrit.Sts2.Core.Models.Relics.PaelsLegion"/>）不会响应它。
+        /// <para>
+        /// 典型场景：挂起卡被别的牌触发后造成的伤害。此时手上的 <see cref="CardPlay"/> 属于触发牌，
+        /// 而不是挂起卡自己；若把它传下去，原生会误以为这是触发牌造成的伤害，
+        /// 并用它实际消耗的能量来做判断。
+        /// </para>
+        /// </remarks>
+        public static AttackCommand AutoAttackUnattributed(CardModel card, Creature? target, DynamicVar? varForDamage = null,
+            int hitCount = 1, bool tryRandomWhenTargetDie = false, bool forceAttackTarget = false,
+            string? vfx = null, string? sfx = null, string? tmpSfx = null)
+        {
+            // 显式传 null，而不是依赖默认值：调用点读到这里时应当一眼看出“这次伤害无源”
+            return DamageCmd.AutoAttack(card, target, varForDamage, hitCount,
+                tryRandomWhenTargetDie, forceAttackTarget,
+                vfx, sfx, tmpSfx, cardPlay: null);
         }
 
         /// <summary>
@@ -112,16 +138,17 @@ public static class AttackCommandExtensions
         /// <param name="vfx">攻击命中时的视觉效果文件名（可选）。</param>
         /// <param name="sfx">攻击命中时的音效文件名（可选）。</param>
         /// <param name="tmpSfx">攻击命中时的临时音效文件名（可选）。</param>
+        /// <param name="cardPlay">触发本次攻击的出牌对象（可选）。仅当伤害来自一次真实的出牌时提供，否则传 null。</param>
         /// <returns>配置好的 <see cref="AttackCommand"/> 实例</returns>
         /// <exception cref="Exception">当卡牌既没有提供有效的 <paramref name="varForDamage"/>，
         /// 也不包含默认的计算伤害变量<see cref="CalculatedDamageVar"/>或基础伤害变量<see cref="DamageVar"/>时抛出。</exception>
         public static AttackCommand AutoAttack(CardModel card, Creature? target, DynamicVar? varForDamage = null, int hitCount = 1,
             bool tryRandomWhenTargetDie = false, bool forceAttackTarget = false,
-            string? vfx = null, string? sfx = null, string? tmpSfx = null)
+            string? vfx = null, string? sfx = null, string? tmpSfx = null, CardPlay? cardPlay = null)
         {
             var cmd = CreateDamageCommand(card, varForDamage);
 
-            return cmd.FromCard(card).WithHitCount(hitCount)
+            return cmd.FromCard(card, cardPlay).WithHitCount(hitCount)
                 .ApplyTargeting(card, target, tryRandomWhenTargetDie, forceAttackTarget)
                 .ApplyEffects(vfx: vfx, sfx: sfx, tmpSfx: tmpSfx);
         }

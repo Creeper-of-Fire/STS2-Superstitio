@@ -38,7 +38,7 @@ public class CotiThroat() : MasoBaseCard(new CardInitMessage
     /// <inheritdoc/>
     public override IEnumerable<DynamicVarSpec> InitVarsWithUpgrade =>
     [
-        new DamageVar(10, ValueProp.Move).WithUpgrade(3),
+        new DamageVar(10, DamageProps.card).WithUpgrade(3),
         new EnergyVar(2)
     ];
 

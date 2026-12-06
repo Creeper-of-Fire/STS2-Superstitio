@@ -29,7 +29,7 @@ public abstract class BaseDefend() : SuperstitioBaseCard(new CardInitMessage
     /// <inheritdoc/>
     public override IEnumerable<DynamicVarSpec> InitVarsWithUpgrade =>
     [
-        new BlockVar(5, ValueProp.Move).WithUpgrade(3)
+        new BlockVar(5, BlockProps.card).WithUpgrade(3)
     ];
 
     /// <inheritdoc/>

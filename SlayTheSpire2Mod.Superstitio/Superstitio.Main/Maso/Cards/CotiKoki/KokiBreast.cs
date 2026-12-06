@@ -40,7 +40,7 @@ public class KokiBreast() : MasoBaseCard(new CardInitMessage
     /// <inheritdoc />
     public override IEnumerable<DynamicVarSpec> InitVarsWithUpgrade =>
     [
-        new DamageVar(Damage, ValueProp.Move).WithUpgrade(DamageUpgrade),
+        new DamageVar(Damage, DamageProps.card).WithUpgrade(DamageUpgrade),
         new PowerVar<MilkPower>(Milk).WithUpgrade(MilkUpgrade)
     ];
 

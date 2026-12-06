@@ -41,7 +41,7 @@ public class CotiNavel() : MasoBaseCard(new CardInitMessage
     public override IEnumerable<DynamicVarSpec> InitVarsWithUpgrade =>
     [
         new PowerVar<VulnerablePower>(1).AddToolTips(),
-        new DamageVar(22, ValueProp.Move).WithUpgrade(7),
+        new DamageVar(22, DamageProps.card).WithUpgrade(7),
     ];
 
     /// <inheritdoc />

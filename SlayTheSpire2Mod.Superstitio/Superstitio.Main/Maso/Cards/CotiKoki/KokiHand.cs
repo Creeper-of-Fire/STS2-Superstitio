@@ -40,7 +40,7 @@ public class KokiHand() : MasoBaseCard(new CardInitMessage
     /// <inheritdoc />
     public override IEnumerable<DynamicVarSpec> InitVarsWithUpgrade =>
     [
-        new DamageVar(3, ValueProp.Move).WithUpgrade(1),
+        new DamageVar(3, DamageProps.card).WithUpgrade(1),
         new TriggerCountVar(2).WithUpgrade(1),
         new RepeatVar(2),
         new PowerVar<StrengthPower>(1).AddToolTips() // 获得

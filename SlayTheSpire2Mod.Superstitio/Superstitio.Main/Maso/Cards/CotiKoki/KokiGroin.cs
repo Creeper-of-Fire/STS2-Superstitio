@@ -40,7 +40,7 @@ public sealed class KokiGroin() : MasoBaseCard(new CardInitMessage
     /// <inheritdoc />
     public override IEnumerable<DynamicVarSpec> InitVarsWithUpgrade =>
     [
-        new DamageVar(6, ValueProp.Move).WithUpgrade(3),
+        new DamageVar(6, DamageProps.card).WithUpgrade(3),
         new TriggerCountVar(3)
     ];
 
@@ -69,7 +69,8 @@ public sealed class KokiGroin() : MasoBaseCard(new CardInitMessage
         var token = this.CreateHangingToken(async (context, play) =>
         {
             // 触发一次攻击到原目标
-            await DamageCmd.AutoAttack(this, play, tryRandomWhenTargetDie: true).Execute(context);
+            // 挂起伤害是无源的：play 属于触发牌而不是本卡，不能传下去
+            await DamageCmd.AutoAttackUnattributed(this, play.Target, tryRandomWhenTargetDie: true).Execute(context);
         });
 
         await HangingCardManager.HangCard(token, this);

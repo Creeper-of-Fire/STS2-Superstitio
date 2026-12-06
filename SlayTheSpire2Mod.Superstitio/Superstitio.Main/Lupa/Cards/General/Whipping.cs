@@ -44,7 +44,7 @@ public class Whipping() : LupaBaseCard(new CardInitMessage
     /// <inheritdoc />
     public override IEnumerable<DynamicVarSpec> InitVarsWithUpgrade =>
     [
-        new DamageVar(BaseDamage, ValueProp.Move).WithUpgrade(DamageUpgradeAmount),
+        new DamageVar(BaseDamage, DamageProps.card).WithUpgrade(DamageUpgradeAmount),
         new DynamicVar(nameof(DamageToFelixRate), DamageToFelixRate).WithUpgrade(DamageToFelixRateUpgrade),
         new FelixVar(FelixGain)
     ];

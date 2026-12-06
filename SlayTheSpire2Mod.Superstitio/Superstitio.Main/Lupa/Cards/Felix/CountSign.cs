@@ -43,7 +43,7 @@ public class CountSign() : LupaBaseCard(new CardInitMessage
     [
         new ExtraDamageVar(3).WithUpgrade(1),
         new CalculationBaseVar(12).WithUpgrade(4),
-        new CalculatedDamageVar(ValueProp.Move).WithMultiplier((card, _) => FelixManager.GetClimaxRecord(card.Owner.Creature).Count()),
+        new CalculatedDamageVar(DamageProps.card).WithMultiplier((card, _) => FelixManager.GetClimaxRecord(card.Owner.Creature).Count()),
     ];
 
     /// <inheritdoc />

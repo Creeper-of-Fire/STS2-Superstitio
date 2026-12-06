@@ -36,7 +36,7 @@ public class KokiArmpit() : MasoBaseCard(new CardInitMessage
     /// <inheritdoc />
     public override IEnumerable<DynamicVarSpec> InitVarsWithUpgrade =>
     [
-        new DamageVar(7, ValueProp.Move).WithUpgrade(2),
+        new DamageVar(7, DamageProps.card).WithUpgrade(2),
         new TriggerCountVar(2)
     ];
 
@@ -61,7 +61,8 @@ public class KokiArmpit() : MasoBaseCard(new CardInitMessage
         var token = this.CreateHangingToken(async (context, play) =>
         {
             // 触发一次攻击到原目标或随机目标
-            await DamageCmd.AutoAttack(this, play, tryRandomWhenTargetDie: true).Execute(context);
+            // 挂起伤害是无源的：play 属于触发牌而不是本卡，不能传下去
+            await DamageCmd.AutoAttackUnattributed(this, play.Target, tryRandomWhenTargetDie: true).Execute(context);
 
             var clonedCard = this.CreateClone();
 

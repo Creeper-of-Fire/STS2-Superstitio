@@ -39,7 +39,7 @@ public class Ahegao() : LupaBaseCard(new CardInitMessage
     /// <inheritdoc />
     public override IEnumerable<DynamicVarSpec> InitVarsWithUpgrade =>
     [
-        new DamageVar(2, ValueProp.Move).WithUpgrade(3),
+        new DamageVar(2, DamageProps.card).WithUpgrade(3),
         new RepeatVar(2),
         new TriggerCountVar(99),
     ];
@@ -64,7 +64,8 @@ public class Ahegao() : LupaBaseCard(new CardInitMessage
     {
         var token = this.CreateHangingToken(async (context, play) =>
         {
-            await DamageCmd.AutoAttack(this, play).Execute(context);
+            // 挂起伤害是无源的：play 属于触发牌而不是本卡，不能传下去
+            await DamageCmd.AutoAttackUnattributed(this, play.Target).Execute(context);
         });
 
         await HangingCardManager.HangCard(token, this);

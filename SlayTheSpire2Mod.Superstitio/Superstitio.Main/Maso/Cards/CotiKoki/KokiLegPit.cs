@@ -32,7 +32,7 @@ public class KokiLegPit() : MasoBaseCard(new CardInitMessage
     /// <inheritdoc />
     public override IEnumerable<DynamicVarSpec> InitVarsWithUpgrade =>
     [
-        new DamageVar(4, ValueProp.Move).WithUpgrade(2),
+        new DamageVar(4, DamageProps.card).WithUpgrade(2),
         new RepeatVar(2),
         new DrawCardsVar(1)
     ];

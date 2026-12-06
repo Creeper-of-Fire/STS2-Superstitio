@@ -47,7 +47,7 @@ public class BellyStrike() : MasoBaseCard(new CardInitMessage
             .AddToolTips(),
         new CalculationBaseVar(Damage).WithUpgrade(DamageUpgrade),
         new ExtraDamageVar(0),
-        new CalculatedDamageVar(ValueProp.Move).WithMultiplier((_, target) =>
+        new CalculatedDamageVar(DamageProps.card).WithMultiplier((_, target) =>
         {
             if (target is null || !target.IsPlayer) return 1m;
             return 0.5m;

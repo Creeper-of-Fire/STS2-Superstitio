@@ -42,7 +42,7 @@ public class BlindfoldWithMilk() : LupaBaseCard(new CardInitMessage
     /// <inheritdoc />
     public override IEnumerable<DynamicVarSpec> InitVarsWithUpgrade =>
     [
-        new DamageVar(Damage, ValueProp.Move).WithUpgrade(DamageUpgrade)
+        new DamageVar(Damage, DamageProps.card).WithUpgrade(DamageUpgrade)
             .AddToolTips(StunIntent.GetStaticHoverTip()),
         new PowerVar<MilkPower>(Milk).WithUpgrade(MilkUpgrade)
             .AddToolTips<MilkPower>(),

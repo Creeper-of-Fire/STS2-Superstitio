@@ -57,7 +57,7 @@ public sealed class KokiFoot() : MasoBaseCard(new CardInitMessage
     /// <inheritdoc />
     public override IEnumerable<DynamicVarSpec> InitVarsWithUpgrade =>
     [
-        new DamageVar(Damage, ValueProp.Move).WithUpgrade(DamageUpgrade),
+        new DamageVar(Damage, DamageProps.card).WithUpgrade(DamageUpgrade),
         new TriggerCountVar(TriggerCount).WithUpgrade(TriggerCountUpgrade),
         new DrawCardsVar(1)
     ];

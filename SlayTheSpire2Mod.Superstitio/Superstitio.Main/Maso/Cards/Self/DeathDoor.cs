@@ -70,7 +70,7 @@ public class DeathDoor() : MasoBaseCard(new CardInitMessage
         {
             /// <inheritdoc />
             public override decimal ModifyDamageMultiplicative(Creature? target, decimal amount, ValueProp props, Creature? dealer,
-                CardModel? cardSource)
+                CardModel? cardSource, CardPlay? cardPlay)
             {
                 if (target != this.Owner)
                     return 1m;

@@ -27,7 +27,7 @@ public class MilkPower() : SuperstitioBasePower(new PowerInitMessage
         {
             foreach (var result in hitResult)
             {
-                await CreatureCmd.GainBlock(result.Receiver, this.Amount, ValueProp.Unpowered, null, fast: true);
+                await CreatureCmd.GainBlock(result.Receiver, this.Amount, BlockProps.nonCardUnpowered, null, fast: true);
             }
         }
     }

@@ -13,6 +13,7 @@ using Superstitio.Api.Extensions;
 using Superstitio.Api.HangingCard;
 using Superstitio.Api.HangingCard.UI;
 using Superstitio.Main.Features.Corruptus;
+using Superstitio.Main.DynamicVars;
 using Superstitio.Main.Maso.Base;
 using SuperstitioBaseCard = Superstitio.Main.Base.SuperstitioBaseCard;
 
@@ -23,7 +24,7 @@ namespace Superstitio.Main.Maso.Cards.CotiKoki;
  *
  * Description = """
  * 对敌人造成{Damage:diff()}点伤害{Repeat:diff()}次。
- * 移除{Block:diff()}点[sine][red]腐朽[/red][/sine]。
+ * 移除{CorruptusRemove:diff()}点[sine][red]腐朽[/red][/sine]。
  * 获得{FrailPower:diff()}层[gold]脆弱[/gold]。
  * 将[gold]{CotiEye:diff()}[/gold]放入手中。
  * """
@@ -52,8 +53,8 @@ public class CotiEar() : SuperstitioBaseCard(new CardInitMessage
     /// <inheritdoc />
     public override IEnumerable<DynamicVarSpec> InitVarsWithUpgrade =>
     [
-        new DamageVar(2, ValueProp.Move).WithUpgrade(1),
-        new BlockVar(4, ValueProp.Move).WithUpgrade(1), // 这里借用BlockVar来表示移除腐朽的数值
+        new DamageVar(2, DamageProps.card).WithUpgrade(1),
+        new CorruptusRemoveVar(4, BlockProps.card).WithUpgrade(1),
         new PowerVar<FrailPower>(1).AddToolTips(),
         new RepeatVar(2),
         new CardTitleVar<CotiEye>().AddToolTips().WithUpgrade(1),
@@ -66,7 +67,7 @@ public class CotiEar() : SuperstitioBaseCard(new CardInitMessage
         await DamageCmd.AutoAttack(this, cardPlay, hitCount: this.DynamicVars.Repeat.IntValue).Execute(choiceContext);
 
         // 移除腐朽
-        await CorruptusManager.DecreaseCorruptus(this.Owner.Creature, this.DynamicVars.Block.BaseValue, this.Owner.Creature, this);
+        await CorruptusManager.DecreaseCorruptus(this.Owner.Creature, this.DynamicVars.CorruptusRemove, this.Owner.Creature, this, cardPlay);
 
         // 自身获得脆弱
         await PowerCmd.ApplyByCard<FrailPower>(this, this.Owner.Creature);
@@ -113,7 +114,7 @@ public class CotiEye() : MasoBaseCard(new CardInitMessage
     /// <inheritdoc />
     public override IEnumerable<DynamicVarSpec> InitVarsWithUpgrade =>
     [
-        new DamageVar(4, ValueProp.Move).WithUpgrade(1),
+        new DamageVar(4, DamageProps.card).WithUpgrade(1),
         new TriggerCountVar(3),
         new RepeatVar(2),
         new PowerVar<WeakPower>(1).AddToolTips(),

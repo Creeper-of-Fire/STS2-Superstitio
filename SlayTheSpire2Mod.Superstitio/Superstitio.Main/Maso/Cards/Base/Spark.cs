@@ -55,8 +55,8 @@ public class Spark() : MasoBaseCard(new CardInitMessage()
     /// <inheritdoc />
     public override IEnumerable<DynamicVarSpec> InitVarsWithUpgrade =>
     [
-        new DamageSelfVar(DamageSelf, ValueProp.Move),
-        new DamageVar(Damage, ValueProp.Move).WithUpgrade(DamageUpgrade),
+        new DamageSelfVar(DamageSelf, DamageProps.card),
+        new DamageVar(Damage, DamageProps.card).WithUpgrade(DamageUpgrade),
         new DynamicVar(nameof(CorruptusThreshold), CorruptusThreshold).AddToolTips<CorruptusPower>()
     ];
 

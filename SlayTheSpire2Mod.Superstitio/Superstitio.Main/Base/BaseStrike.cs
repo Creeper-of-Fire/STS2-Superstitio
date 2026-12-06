@@ -30,7 +30,7 @@ public abstract class BaseStrike() : SuperstitioBaseCard(new CardInitMessage
     /// <inheritdoc/>
     public override IEnumerable<DynamicVarSpec> InitVarsWithUpgrade =>
     [
-        new DamageVar(6, ValueProp.Move).WithUpgrade(3)
+        new DamageVar(6, DamageProps.card).WithUpgrade(3)
     ];
 
     /// <inheritdoc/>

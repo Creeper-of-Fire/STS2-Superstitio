@@ -56,7 +56,7 @@ public class CorruptusPower() : SuperstitioBasePower(new PowerInitMessage
                 choiceContext,
                 target,
                 corruptusmount,
-                ValueProp.Unblockable,
+                DamageProps.nonCardHpLoss,
                 target
             );
 

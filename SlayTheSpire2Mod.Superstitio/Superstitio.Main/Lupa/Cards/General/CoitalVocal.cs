@@ -33,7 +33,7 @@ public class CoitalVocal() : LupaBaseCard(new CardInitMessage
     /// <inheritdoc />
     public override IEnumerable<DynamicVarSpec> InitVarsWithUpgrade =>
     [
-        new BlockVar(Block, ValueProp.Move).WithUpgrade(BlockUpgrade)
+        new BlockVar(Block, BlockProps.card).WithUpgrade(BlockUpgrade)
     ];
 
     /// <inheritdoc />

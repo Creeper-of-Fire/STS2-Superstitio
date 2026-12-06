@@ -7,6 +7,7 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.ValueProps;
 using Superstitio.Api.Card;
 using Superstitio.Main.Features.Corruptus;
+using Superstitio.Main.DynamicVars;
 using Superstitio.Main.Lupa.Base;
 
 namespace Superstitio.Main.Lupa.Cards.General;
@@ -15,7 +16,7 @@ namespace Superstitio.Main.Lupa.Cards.General;
  * Title = "禅意"
  *
  * Description = """
- * 移除{Block:diff()}点[sine][red]腐朽[/red][/sine]。
+ * 移除{CorruptusRemove:diff()}点[sine][red]腐朽[/red][/sine]。
  * 为{Cards:diff()}张[gold]手牌[/gold]添加[gold]消耗[/gold]。
  * 若选择的卡牌不能被打出，则将其[gold]消耗[/gold]。
  * """
@@ -43,7 +44,7 @@ public class ZenState() : LupaBaseCard(new CardInitMessage
     /// <inheritdoc />
     public override IEnumerable<DynamicVarSpec> InitVarsWithUpgrade =>
     [
-        new BlockVar(CorruptusRemove, ValueProp.Move).WithUpgrade(CorruptusRemoveUpgrade)
+        new CorruptusRemoveVar(CorruptusRemove, BlockProps.card).WithUpgrade(CorruptusRemoveUpgrade)
             .AddToolTips<CorruptusPower>(),
         new CardsVar(SelectCount)
             .AddToolTips(HoverTipFactory.FromKeyword(CardKeyword.Exhaust)),
@@ -53,7 +54,7 @@ public class ZenState() : LupaBaseCard(new CardInitMessage
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         // 移除B点腐朽
-        await CorruptusManager.DecreaseCorruptus(this.Owner.Creature, this.DynamicVars.Block.BaseValue, this.Owner.Creature, this);
+        await CorruptusManager.DecreaseCorruptus(this.Owner.Creature, this.DynamicVars.CorruptusRemove, this.Owner.Creature, this, cardPlay);
 
         // 从手牌中选择M张不具有消耗的牌赋予消耗
         var cardModels = await CardSelectCmd.FromHand(
