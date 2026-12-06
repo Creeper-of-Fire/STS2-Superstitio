@@ -9,4 +9,4 @@ affects_gameplay = true
 # 依赖项
 [[dependencies]]
 id = "BaseLib"
-min_version = "v3.3.0"
+min_version = "v3.3.8"
