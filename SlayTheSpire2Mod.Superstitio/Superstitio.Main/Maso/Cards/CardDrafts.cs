@@ -148,7 +148,7 @@ public class NailExtraction() : MasoBaseCard(new CardInitMessage
     /// <inheritdoc />
     public override IEnumerable<DynamicVarSpec> InitVarsWithUpgrade =>
     [
-        new DamageSelfVar(HpLoss, ValueProp.Move).WithUpgrade(HpLossUpgrade),
+        new DamageSelfVar(HpLoss, ValueProp.Move).WithUpgrade(HpLossUpgrade), //TODO 这里还没有实现升级之后从失去生命改成造成可被格挡的伤害的这种功能。
         new DrawCardsVar(CardsDrawn).WithUpgrade(CardsDrawnUpgrade),
         new DynamicVar("CardsAdded", CardsAdded).WithUpgrade(CardsAddedUpgrade),
         new DynamicVar("MaxPlayable", MaxPlayable).WithUpgrade(MaxPlayableUpgrade),
