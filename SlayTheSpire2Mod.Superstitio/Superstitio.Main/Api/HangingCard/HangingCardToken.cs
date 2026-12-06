@@ -8,6 +8,7 @@ using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Models;
 using Superstitio.Api.HangingCard.UI;
+using Superstitio.Api.Utils;
 
 namespace Superstitio.Api.HangingCard;
 
@@ -100,7 +101,9 @@ public abstract record HangingCardToken(
             await CardPileCmd.RemoveFromCombat(this.HangingCard);
         }
 
-        this.Displayer = new HangingCardTokenDisplayer(this);
+        // 表现层不可用（无头 / 无战斗房间）时不创建任何 Godot 节点，Displayer 保持 null，逻辑照常进行
+        if (PresentationEnv.IsPresentationAvailable)
+            this.Displayer = new HangingCardTokenDisplayer(this);
     }
 
 

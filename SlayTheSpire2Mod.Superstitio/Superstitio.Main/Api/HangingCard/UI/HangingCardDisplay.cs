@@ -1,6 +1,7 @@
 ﻿using System.Reflection;
 using Godot;
 using HarmonyLib;
+using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Helpers;
 using MegaCrit.Sts2.Core.HoverTips;
@@ -8,6 +9,8 @@ using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Nodes.Cards;
 using MegaCrit.Sts2.Core.Nodes.Combat;
 using MegaCrit.Sts2.Core.Nodes.HoverTips;
+using MegaCrit.Sts2.Core.Saves;
+using MegaCrit.Sts2.Core.Settings;
 
 // ReSharper disable NullableWarningSuppressionIsUsed
 #pragma warning disable CS1591 // 缺少对公共可见类型或成员的 XML 注释
@@ -266,13 +269,11 @@ public partial class HangingCardDisplay : Node2D
     // 位置移动速度
     private const float MoveSpeedInQueue = 15f;
     private const float MoveSpeedFollow = 8f;
-    private const float MoveSpeedHit = 15f;
     private const float MoveSpeedReturn = 10f;
 
     // 缩放速度
     private const float ScaleSpeedInQueue = 15f;
     private const float ScaleSpeedFollow = 5f;
-    private const float ScaleSpeedHit = 15f;
     private const float ScaleSpeedReturn = 15f;
 
     // --- 状态机原子动作 ---
@@ -422,14 +423,18 @@ public partial class HangingCardDisplay : Node2D
     private float ProgressTimer { get; set; } = 0;
 
     /// <summary>
+    /// 计数推进动画的时长（秒），与 <see cref="HitDuration"/> 共用同一套 FastMode 时间源。
+    /// </summary>
+    private static float ProgressDuration => ScaleByFastMode(fast: 0.1f, standard: 0.25f);
+
+    /// <summary>
     /// 状态：计数推进反馈（原地缩放脉冲）
     /// </summary>
     public HangingCardState State_Progressing(double delta)
     {
         // 简单的缩放脉冲逻辑
         this.ProgressTimer += (float)delta;
-        float duration = 0.25f;
-        float t = Mathf.Clamp(this.ProgressTimer / duration, 0, 1);
+        float t = ProgressDuration <= 0f ? 1f : Mathf.Clamp(this.ProgressTimer / ProgressDuration, 0, 1);
 
         // 缩放曲线：0 -> 1.3 -> 1
         float curve = Mathf.Sin(t * Mathf.Pi);
@@ -486,38 +491,61 @@ public partial class HangingCardDisplay : Node2D
     }
 
     /// <summary>
-    /// 状态：撞击动作。
+    /// FastMode 时间源：表现层动画与逻辑侧等待都从这里取时长。
+    /// 时长为 0（Instant）时，表现层自然“什么都不发生”，逻辑侧 <see cref="Cmd.Wait(float, bool)"/> 自然不等待，
+    /// 因此不需要任何针对 Instant 的特判分支。
+    /// </summary>
+    private static float ScaleByFastMode(float fast, float standard) =>
+        SaveManager.Instance.PrefsSave.FastMode switch
+        {
+            FastModeType.Instant => 0f,
+            FastModeType.Fast => fast,
+            _ => standard,
+        };
+
+    /// <summary>
+    /// 撞击动画的时长（秒）。这是表现层与逻辑侧共同的唯一真相源：
+    /// 表现层按它做时间归一化，逻辑侧用 <see cref="Cmd.Wait(float, bool)"/> 等待同一个值，
+    /// 以保证“先播完撞击动画、再执行效果”的顺序不依赖帧推进。
+    /// </summary>
+    public static float HitDuration => ScaleByFastMode(fast: 0.1f, standard: 0.25f);
+
+    /// <summary>
+    /// 缓动曲线：Cubic Out，与原生 <c>CardPileCmd.AppendPileLerpTween</c> 的手感一致。
+    /// </summary>
+    private static float EaseOutCubic(float t) => 1f - Mathf.Pow(1f - t, 3f);
+
+    private float HitTimer { get; set; }
+
+    /// <summary>
+    /// 撞击动作的起点与终点，在 <see cref="Command_Hit"/> 发起时就已固定。
+    /// </summary>
+    private Vector2 HitStart { get; set; }
+
+    /// <inheritdoc cref="HitStart"/>
+    private Vector2 HitEnd { get; set; }
+
+    /// <summary>
+    /// 状态：撞击动作。起点与终点已预先固定，这里只做时间归一化，
+    /// 因此距离越远移动越快；时长为 0 时立刻完成。动画期间目标失效不影响它播完。
     /// </summary>
     protected HangingCardState State_Hitting(double delta)
     {
-        // 无论 TargetStateIntent 如何，这个动作不会被打断。
-        // 快速插值到目标点
-        if (!IsInstanceValid(this.FollowTarget))
-        {
-            this.HitCompletionSource?.TrySetResult();
-            this.HitCompletionSource = null;
-            this.TargetStateIntent = this.State_Returning;
-            return this.State_Returning;
-        }
+        this.HitTimer += (float)delta;
 
-        var targetPos = this.GetTargetCenter(this.FollowTarget, HitLerpFactor);
+        float t = HitDuration <= 0f ? 1f : Mathf.Min(this.HitTimer / HitDuration, 1f);
+        this.GlobalPosition = this.HitStart.Lerp(this.HitEnd, EaseOutCubic(t));
 
-        this.GlobalPosition = this.GlobalPosition.Lerp(targetPos, (float)delta * MoveSpeedHit);
+        // 时长未满，继续撞击
+        if (t < 1f)
+            return this.State_Hitting;
 
-        // 如果足够近，产生冲击感并返回
-        if (this.GlobalPosition.DistanceTo(targetPos) < 20f)
-        {
-            // 这里可以触发特定的卡牌闪光特效
-            this.CardNode.CardHighlight.AnimShow();
+        // 时长已满，产生冲击感并返回
+        // 这里可以触发特定的卡牌闪光特效
+        this.CardNode.CardHighlight.AnimShow();
 
-            this.HitCompletionSource?.TrySetResult();
-            this.HitCompletionSource = null;
-
-            this.TargetStateIntent = this.State_Returning;
-            return this.State_Returning;
-        }
-
-        return this.State_Hitting;
+        this.TargetStateIntent = this.State_Returning;
+        return this.State_Returning;
     }
 
     /// <summary>
@@ -604,26 +632,13 @@ public partial class HangingCardDisplay : Node2D
         this.TargetStateIntent = this.State_Returning;
     }
 
-    private TaskCompletionSource? HitCompletionSource { get; set; }
-
     /// <summary>
-    /// 攻击指定对象
+    /// 发起撞击动画。
+    /// 起点与终点在这里一次性算好并固定；动画时长为 <see cref="HitDuration"/>，本方法不等待它，
+    /// 逻辑侧需要自己用 <see cref="Cmd.Wait(float, bool)"/> 等待同一个时长后再执行效果。
     /// </summary>
-    public async Task Command_HitAndWait(
-        HangingTriggerResult hangingTriggerResult,
-        float timeoutSeconds = 2f,
-        CancellationToken cancellationToken = default
-    )
+    public void Command_Hit(HangingTriggerResult hangingTriggerResult)
     {
-        // 如果当前正在撞击，先取消并等待一帧
-        if (this.CurrentState == this.State_Hitting)
-        {
-            this.HitCompletionSource?.TrySetCanceled(cancellationToken);
-            await Task.Yield(); // 让状态机有机会处理取消
-        }
-
-        this.HitCompletionSource = new TaskCompletionSource();
-
         // 快速回到队列，以便发起攻击
         this.GlobalPosition = this.QueuePosition;
         this.DisplayScale = IdleScale;
@@ -632,37 +647,25 @@ public partial class HangingCardDisplay : Node2D
         this.FollowTarget = hangingTriggerResult.TargetCreature;
         this.PreviewTarget = hangingTriggerResult.TargetCreature;
         this.TargetGlow = hangingTriggerResult.GlowType;
+
+        // 预计算起点与终点：终点只在这里算一次，之后目标失效也不会影响动画播完。
+        // 发起时目标就已失效的话，退化为原地不动，动画同样按固定时长播完。
+        this.HitStart = this.GlobalPosition;
+        this.HitEnd = IsInstanceValid(this.FollowTarget)
+            ? this.GetTargetCenter(this.FollowTarget, HitLerpFactor)
+            : this.QueuePosition;
+
         this.TargetStateIntent = this.State_Following;
         this.CurrentState = this.State_Hitting; // 立刻改变状态
-        try
-        {
-            var timeoutTask = Task.Delay(TimeSpan.FromSeconds(timeoutSeconds), cancellationToken);
-            var completedTask = await Task.WhenAny(this.HitCompletionSource.Task, timeoutTask);
-            if (completedTask == timeoutTask)
-            {
-                // 超时：强制完成并返回队列
-                this.HitCompletionSource.TrySetResult();
-                this.Command_Return();
-            }
-        }
-        catch (OperationCanceledException)
-        {
-            this.HitCompletionSource.TrySetCanceled(cancellationToken);
-            this.Command_Return();
-            throw;
-        }
-        finally
-        {
-            this.HitCompletionSource = null;
-        }
+        this.HitTimer = 0;
     }
 
     public async Task Command_Progress()
     {
         this.ProgressTimer = 0;
         this.CurrentState = this.State_Progressing;
-        // 等待动画时间
-        await Task.Delay(250);
+        // 等待动画时间（与表现层共用同一个时长）
+        await Cmd.Wait(ProgressDuration);
     }
 
     /// <summary>

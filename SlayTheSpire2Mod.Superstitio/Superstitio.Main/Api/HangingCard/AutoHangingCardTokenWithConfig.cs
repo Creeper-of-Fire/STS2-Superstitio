@@ -1,4 +1,5 @@
 ﻿using System.Diagnostics.CodeAnalysis;
+using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
@@ -100,6 +101,10 @@ public abstract record AutoHangingCardTokenWithConfig(
 
     private async Task PlayHitVfx(PlayerChoiceContext context, CardPlay cardPlay)
     {
+        // 表现层不可用（无头 / 无战斗房间等）时没有动画可播，逻辑直接继续，注意我们跳过的只是表现层
+        if (this.Displayer is null)
+            return;
+
         var hangingTriggerContext = new HangingTriggerContext
         {
             HoveredCard = cardPlay.Card,
@@ -109,10 +114,10 @@ public abstract record AutoHangingCardTokenWithConfig(
 
         var hangingTriggerResult = this.CreateTriggerResult(hangingTriggerContext);
 
-        if (this.Displayer is null)
-            return;
-
-        await this.Displayer.Display.Command_HitAndWait(hangingTriggerResult); // TODO 也许可以加一个无Hit使用效果的功能
+        // 先播撞击动画，再执行效果：动画时长固定，逻辑侧等待同一个时长。
+        // TODO 也许可以加一个无Hit使用效果的功能
+        this.Displayer.Display.Command_Hit(hangingTriggerResult);
+        await Cmd.Wait(HangingCardDisplay.HitDuration);
     }
 
     /// <summary>
