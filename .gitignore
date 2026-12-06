@@ -97,5 +97,8 @@ concepts.*
 # Godot部分
 /Godot/
 
+# 上传 Steam 的工具
+/sts2-mod-uploader/
+
 # 快捷方式
 *.lnk
